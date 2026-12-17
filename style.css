@@ -265,54 +265,77 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .facts li { padding: 22px 22px 0 0; color: var(--dim); font-size: 15px; }
 .facts li + li { padding-left: 22px; border-left: 1px solid var(--line); }
 
-/* ---------- opening: dive into the photo ---------- */
+/* ---------- opening: the photo stays sharp, words and symbols float up past it ---------- */
 .dive__stage {
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px;
   padding: 120px var(--pad) 10vh;
 }
-.dive__frame { width: min(340px, 72vw); }
-.dive__frame .frame__win { position: relative; overflow: hidden; }
+.dive__frame { width: min(340px, 72vw); margin: 0; }
 .dive__frame img { width: 100%; }
 .dive__tag, .dive__hint { font: 500 12px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--mute); }
 .dive__title { font-size: clamp(46px, 7.6vw, 124px); }
 .dive__lede { font: 300 clamp(24px, 2.6vw, 38px)/1.28 var(--serif); max-width: 30ch; color: var(--ink); }
-.dive__hint, .dive__glow { display: none; }
-.fx .dive { --len: 280vh; }
+.dive__hint, .dive__glow, .dive__floats { display: none; }
+
+.fx .dive { --len: 230vh; }
 .fx .dive__stage { display: block; padding: 0; }
 .fx .dive__stage > * { position: absolute; }
 .fx .dive {
-  --a: clamp(0, calc(var(--p) / .6), 1);
-  --b: clamp(0, calc((var(--p) - .42) / .26), 1);
-  --c: clamp(0, calc((var(--p) - .6) / .25), 1);
+  /* q: the float; a: the photo and title leave; c: the closing line arrives */
+  --q: clamp(0, calc(var(--p) / .7), 1);
+  --a: clamp(0, calc((var(--p) - .26) / .22), 1);
+  --c: clamp(0, calc((var(--p) - .46) / .2), 1);
 }
 .fx .dive__glow {
   display: block; left: 50%; top: 44%; width: 80vmin; height: 80vmin; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(231, 170, 196, .22), rgba(201, 160, 84, .08) 55%, transparent);
-  scale: calc(1 + var(--a) * 1.6); opacity: calc(1 - var(--b));
+  scale: calc(1 + var(--q) * .5); opacity: calc(1 - var(--a) * .7);
 }
+/* the photo never grows past its own size, so it stays sharp */
 .fx .dive__frame {
-  left: 50%; top: 44%; width: min(30vw, 34svh, 360px); margin: 0;
-  transform: translate(-50%, -50%) scale(calc(1 + (var(--s, 4) - 1) * var(--a) * var(--a)));
+  left: 50%; top: 45%; width: min(28vw, 46svh, 340px); z-index: 1;
+  transform: translate(-50%, calc(-50% - var(--q) * 16svh)) scale(calc(1 + var(--q) * .04)) rotate(calc(var(--q) * -2deg));
+  opacity: calc(1 - var(--a));
 }
-.fx .dive__frame img { transform: scale(calc(1 + var(--a) * .12)); }
+
+/* the floating words and symbols: each rises at its own speed and turns a little */
+/* every float passes behind the photo, so nothing ever covers his face */
+.fx .dive__floats { display: block; inset: 0; z-index: 0; pointer-events: none; }
+.dive.still .f i { animation-play-state: paused; }
+.dive__floats .f {
+  position: absolute; left: var(--x); top: var(--y);
+  font-size: calc(clamp(30px, 4.6vw, 74px) * var(--z)); line-height: 1; white-space: nowrap;
+  translate: 0 calc(var(--q) * var(--v) * -1svh); rotate: calc(var(--q) * var(--r) * 1deg);
+  will-change: translate, rotate;
+}
+.dive__floats .f i { display: block; font-style: normal; animation: bob 6s ease-in-out var(--d) infinite alternate both; }
+@keyframes bob { from { transform: translateY(-8px) rotate(-3deg); } to { transform: translateY(8px) rotate(3deg); } }
+.f--gold i { font: italic 500 1em/1 var(--serif); background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 3px rgba(20, 12, 8, .95)); }
+.f--goldc i { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.f--mark i { font-family: "Permanent Marker", var(--serif); color: var(--ink); -webkit-text-stroke: 5px #1e130d; paint-order: stroke fill; text-shadow: 4px 4px 0 rgba(0, 0, 0, .45); }
+.f--rose i { color: var(--rose); filter: drop-shadow(0 0 1px #1e130d) drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); }
+.f--ink i { color: var(--ink); opacity: .85; }
+.f--svg i { display: flex; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .5)); }
+.f--mark.f--rose i { color: var(--rose); filter: drop-shadow(0 0 1px #1e130d) drop-shadow(0 3px 6px rgba(0, 0, 0, .6)); }
+
 .fx .dive__stage::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
   background: radial-gradient(120% 90% at 50% 55%, rgba(20, 15, 12, .55), rgba(20, 15, 12, .88));
-  opacity: var(--b);
+  opacity: var(--a);
 }
-.fx .dive__tag { left: var(--pad); top: 96px; opacity: calc(1 - var(--a) * 3); }
+.fx .dive__tag { left: var(--pad); top: 96px; z-index: 3; opacity: calc(1 - var(--q) * 4); }
 .fx .dive__title {
-  left: var(--pad); right: var(--pad); bottom: 7vh; z-index: 2;
-  opacity: calc(1 - var(--a) * 2.4); translate: 0 calc(var(--a) * -14vh);
+  left: var(--pad); right: var(--pad); bottom: 7vh; z-index: 3;
+  opacity: calc(1 - var(--q) * 6); translate: 0 calc(var(--q) * -14vh);
 }
 .fx .dive__lede {
-  z-index: 2; left: 50%; top: 50%; width: min(30ch, 84vw); max-width: none;
+  z-index: 3; left: 50%; top: 50%; width: min(30ch, 84vw); max-width: none;
   font-size: clamp(30px, 4.2vw, 64px); line-height: 1.12;
   translate: -50% calc(-50% + (1 - var(--c)) * 8vh); opacity: var(--c);
 }
 .fx .dive__hint {
   display: flex; flex-direction: column; align-items: center; gap: 12px;
-  left: 50%; bottom: 3vh; translate: -50% 0; z-index: 2; opacity: calc(1 - var(--a) * 8);
+  left: 50%; bottom: 3vh; translate: -50% 0; z-index: 3; opacity: calc(1 - var(--q) * 8);
 }
 .dive__hint span { width: 1px; height: 38px; background: linear-gradient(var(--rose), transparent); animation: hint 1.8s ease-in-out infinite; transform-origin: top; }
 @keyframes hint { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
@@ -566,7 +589,8 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   .stat:nth-child(3) { border-left: 0; padding-left: 0; }
   .manifesto { padding: 12vh var(--pad) 8vh; }
   .sky__actions .pill { min-width: 230px; justify-content: center; }
-  .fx .dive__frame { width: min(62vw, 40svh); top: 40%; }
+  .fx .dive__frame { width: min(58vw, 40svh, 310px); top: 42%; }
+  .dive__floats .f { font-size: calc(clamp(26px, 7.4vw, 44px) * var(--z)); }
   .fx .dive__glow { top: 40%; }
   .fx .dive__tag { top: 84px; }
   .fx .dive__title { bottom: 6svh; }

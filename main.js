@@ -133,8 +133,6 @@
   const scenes = fx ? [...document.querySelectorAll('[data-scene]')] : [];
   const sceneBox = scenes.map(() => ({ top: 0, h: 1 }));
   const lastP = scenes.map(() => -1);
-  const dive = document.querySelector('.dive');
-  const diveWin = dive ? dive.querySelector('.frame__win') : null;
   const lens = document.querySelector('.scope__lens');
   const sky = document.querySelector('.sky');
   let skyCover = false;
@@ -151,17 +149,6 @@
     if (manifesto) {
       const r = manifesto.getBoundingClientRect();
       manBox = { top: r.top + y, h: r.height };
-    }
-    // how far the opening photo must grow for its window to cover the screen
-    if (fx && diveWin && diveWin.offsetWidth) {
-      // the frame may sit above the middle (phones), so cover the farther edge from its centre
-      const fr = diveWin.closest('.dive__frame');
-      const cs = getComputedStyle(fr);
-      const vw = window.innerWidth, vh = window.innerHeight;
-      const cx = parseFloat(cs.left) || vw / 2;
-      const cy = parseFloat(cs.top) || vh / 2;
-      const s = Math.max((2 * Math.max(cx, vw - cx)) / diveWin.offsetWidth, (2 * Math.max(cy, vh - cy)) / diveWin.offsetHeight) * 1.06;
-      dive.style.setProperty('--s', s.toFixed(3));
     }
   };
   const lastV = words.map(() => -1);
@@ -180,6 +167,8 @@
       lastP[i] = p;
       el.style.setProperty('--p', String(p));
       if (el === sky) skyCover = p > 0.55;
+      // the opening's floating words stop bobbing once they have left the screen
+      if (el.classList.contains('dive')) el.classList.toggle('still', p > 0.75);
     });
     if (lens) {
       const i = scenes.indexOf(lens.closest('[data-scene]'));
