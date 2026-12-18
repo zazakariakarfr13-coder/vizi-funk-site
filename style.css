@@ -283,7 +283,7 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .fx .dive {
   /* pw: the collage's width, kept small enough that it is never shown past its 1240px source
      q: the float; k: the collage comes toward you; f: it clears away; a: the page dims; c: the first line comes forward */
-  --pw: min(34vw, 46.5svh, var(--pwmax, 560px));
+  --pw: min(34vw, 46.5svh, var(--pwmax, 560px)); --cy: .47;
   --q: clamp(0, calc(var(--p) / .7), 1);
   --k: clamp(0, calc((var(--p) - .12) / .4), 1);
   --ks: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
@@ -299,25 +299,46 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   scale: calc(1 + var(--q) * .5); opacity: calc(1 - var(--a) * .7);
 }
 
-/* the collage and its grown-out background move as one: they come toward you together */
-.fx .dive__frame, .fx .dive__ext {
-  left: 50%; top: 47%; margin: 0;
+/* the collage and its grown-out background move as one: they come toward you together,
+   both growing from the collage's centre (cy: how far down the screen that centre sits) */
+.fx .dive__frame {
+  left: 50%; top: calc(var(--cy) * 100%); margin: 0;
   transform: translate(-50%, -50%) scale(calc(1 + var(--ks) * 1.7));
   will-change: transform, opacity;
 }
-/* the background around the collage: its own edges stretched outward and softened, a halftone screen on top,
-   fading into the page's brown, so the picture looks bigger without being blown up */
+/* the collage's own background, carried on past its edges to fill the whole screen:
+   its green band, its halftone disc and its navy, drawn at the collage's scale and only a little soft,
+   so the picture has no frame and no brown shows around it */
 .fx .dive__ext {
-  display: block; z-index: 0; width: calc(var(--pw) * 2.8); aspect-ratio: 672 / 576;
-  background: url("assets/boom-ext.webp") center / 100% 100%;
-  -webkit-mask-image: radial-gradient(closest-side, #000 66%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 66%, transparent 100%);
-  opacity: calc(1 - var(--fs));
+  --ew: calc(var(--pw) * 9); --eh: calc(var(--ew) * 852 / 1440);
+  --ex: 50%; --ey: calc(var(--cy) * 100svh - var(--eh) * 426.5 / 852);
+  display: block; inset: 0; z-index: 0;
+  background: #034063 url("assets/boom-ext.webp") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
+  transform-origin: 50% calc(var(--cy) * 100%);
+  transform: scale(calc(1 + var(--ks) * 1.7));
+  opacity: calc(1 - var(--fs)); will-change: transform, opacity;
 }
+/* the halftone dots of the collage's white disc, carried on at the same size, a little soft */
 .fx .dive__ext::after {
+  --dp: calc(var(--pw) * .025);
   content: ""; position: absolute; inset: 0;
-  background: radial-gradient(circle, rgba(24, 14, 8, .45) 0 1.4px, transparent 2px) 0 0 / 8px 8px;
-  mix-blend-mode: multiply; opacity: calc(.32 * (1 - var(--ks) * .7));
+  background:
+    radial-gradient(circle, rgba(12, 12, 12, .88) 0 calc(var(--dp) * .13), transparent calc(var(--dp) * .23)) 0 0 / var(--dp) calc(var(--dp) * .97),
+    radial-gradient(circle, rgba(12, 12, 12, .88) 0 calc(var(--dp) * .13), transparent calc(var(--dp) * .23)) calc(var(--dp) / 2) calc(var(--dp) * .485) / var(--dp) calc(var(--dp) * .97);
+  -webkit-mask: url("assets/boom-dots-mask.png") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
+  mask: url("assets/boom-dots-mask.png") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
+  /* the dots soften away together with the sharp collage, so the blurred picture has no edge to show */
+  opacity: calc(1 - clamp(0, var(--k) * 7, 1));
+  will-change: opacity;
+}
+/* as the dots fade, an even grey takes their place, so the disc keeps the same tone as the blurred collage
+   and no box shows around it while it comes toward you */
+.fx .dive__ext::before {
+  content: ""; position: absolute; inset: 0; background: rgba(12, 12, 12, .09);
+  -webkit-mask: url("assets/boom-dots-mask.png") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
+  mask: url("assets/boom-dots-mask.png") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
+  opacity: clamp(0, calc(var(--k) * 7), 1);
+  will-change: opacity;
 }
 /* the sharp collage sits on top with soft edges that melt into that background;
    as soon as it starts coming toward you it hands over to the blurred background underneath,
@@ -330,6 +351,36 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent), linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
   mask-composite: intersect;
 }
+
+/* the face drawn in the peeled ribbon, cut out of the collage as its own sharp layer, sitting exactly on top of it.
+   While the rest of the collage blurs toward you, the ribbon springs out of it like a coil:
+   it stretches, swings from the top and settles, then fades before the first line comes forward.
+   It grows to about 2.2 times at most, which its own 1164px source still covers, so it stays sharp.
+   g: the spring's travel; w: its bounce, a swing that dies down */
+.dive__fig { display: none; }
+.fx .dive__fig {
+  --ph: calc(var(--pw) * 1651 / 1240);
+  --g: clamp(0, calc((var(--p) - .165) / .275), 1);
+  --gs: calc(var(--g) * var(--g) * (3 - 2 * var(--g)));
+  --w: 0;
+  --lock: calc(1 + min(var(--ks), .05) * 1.7);
+  --grow: calc(1 + var(--gs) * 1);
+  display: block; z-index: 2; pointer-events: none; height: auto;
+  width: calc(var(--pw) * .511199);
+  left: calc(50% - var(--pw) * .5 + var(--pw) * .243742);
+  top: calc(var(--cy) * 100% - var(--ph) * .5 + var(--ph) * .378298);
+  /* it grows from the collage's centre, so it stays locked on the collage while that hands over to its blurred copy */
+  transform-origin: 50.13% 19.66%;
+  transform: translateY(calc(var(--gs) * var(--ph) * -.3)) rotate(calc(var(--w) * 9deg))
+    scale(calc(var(--lock) * var(--grow) * (1 - var(--w) * .07)), calc(var(--lock) * var(--grow) * (1 + var(--w) * .18)));
+  opacity: calc(1 - clamp(0, calc((var(--p) - .36) / .08), 1));
+  /* opacity only: a layer kept for transform would be drawn once small and then stretched, which softens it */
+  will-change: opacity;
+}
+@supports (transform: scale(sin(1))) {
+  .fx .dive__fig { --w: calc(sin(calc(var(--g) * 9.42478)) * (1 - var(--g))); }
+}
+.dive.clear .dive__fig { visibility: hidden; }
 
 /* the floating words and symbols: each rises at its own speed and turns a little */
 /* every float passes behind the collage, so nothing ever covers it */
@@ -623,7 +674,7 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   .stat:nth-child(3) { border-left: 0; padding-left: 0; }
   .manifesto { padding: 12vh var(--pad) 8vh; }
   .sky__actions .pill { min-width: 230px; justify-content: center; }
-  .fx .dive__frame, .fx .dive__ext { top: 45%; }
+  .fx .dive { --cy: .45; }
   .dive__frame ~ .dive__floats .f:first-child { --y: 16% !important; }
   .dive__floats .f { font-size: calc(clamp(26px, 7.4vw, 44px) * var(--z)); }
   .fx .dive__glow { top: 40%; }
@@ -696,6 +747,6 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 /* landscape phones: a smaller collage, lower down, so it clears the top bar */
 @media (max-height: 500px) {
   .fx .dive { --pw: min(56vw, 28svh, var(--pwmax, 560px)); }
-  .fx .dive__frame, .fx .dive__ext { top: 47%; }
+  .fx .dive { --cy: .47; }
   .fx .dive__tag { display: none; }
 }
