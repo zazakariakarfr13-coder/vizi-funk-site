@@ -54,6 +54,7 @@
   const finish = () => {
     if (loader) { loader.classList.add('done'); loader.setAttribute('inert', ''); }
     body.classList.remove('is-loading');
+    document.documentElement.classList.add('ready'); // the opening's title comes in now
     try { sessionStorage.setItem('vf-seen', '1'); } catch (e) { /* ignore */ }
     startReveals();
   };
@@ -167,8 +168,8 @@
       lastP[i] = p;
       el.style.setProperty('--p', String(p));
       if (el === sky) skyCover = p > 0.55;
-      // the opening's floating words stop bobbing once they have left the screen
-      if (el.classList.contains('dive')) { el.classList.toggle('still', p > 0.75); el.classList.toggle('clear', p > 0.47); }
+      // the opening's layers stop being drawn once they have left the screen
+      if (el.classList.contains('dive')) { el.classList.toggle('clear', p > 0.47); }
     });
     if (lens) {
       const i = scenes.indexOf(lens.closest('[data-scene]'));
@@ -201,6 +202,109 @@
   }
   measureScenes();
   onScroll();
+
+  // ---- the opening: the halftone dots of the collage's white disc, carried on past its edges on its own grid ----
+  const diveEl = document.querySelector('.dive');
+  const dotsEl = fx && diveEl ? diveEl.querySelector('.dive__dots') : null;
+  const frameEl = diveEl ? diveEl.querySelector('.dive__frame') : null;
+  if (dotsEl && frameEl && dotsEl.getContext) {
+    // measured on the collage, in fractions of its width: two square grids, the second offset by half a step
+    const PX = 0.024956, PY = 0.024980, X0 = -0.000451, Y0 = -0.006543;
+    // how much ink covers the paper at each distance from a dot's centre, in 1/1240 of the collage's width
+    const PROF = [0.971, 0.939, 0.832, 0.642, 0.412, 0.217, 0.096, 0.035, 0.010, 0];
+    // near its edges the collage's dots print a little fuller than the average measured, so they are drawn 10% wider to match
+    const GROW = 1.1;
+    const RU = 10 * GROW; // a dot's reach, in the same units
+    const makeSprite = (px) => {
+      const s = document.createElement('canvas');
+      s.width = s.height = px;
+      const g = s.getContext('2d');
+      const im = g.createImageData(px, px);
+      const c = px / 2;
+      for (let y = 0; y < px; y++) {
+        for (let x = 0; x < px; x++) {
+          const r = Math.hypot(x + 0.5 - c, y + 0.5 - c) * (RU / c) / GROW;
+          const i = Math.floor(r);
+          const a = i >= PROF.length - 1 ? 0 : PROF[i] + (PROF[i + 1] - PROF[i]) * (r - i);
+          const o = (y * px + x) * 4;
+          im.data[o] = 14; im.data[o + 1] = 12; im.data[o + 2] = 12; im.data[o + 3] = Math.round(a * 255);
+        }
+      }
+      g.putImageData(im, 0, 0);
+      return s;
+    };
+    // the collage is set on whole screen pixels (its width too), so the browser draws it exactly where the dots expect it
+    const snapFrame = () => {
+      const ratio = window.devicePixelRatio || 1;
+      diveEl.style.removeProperty('--pw');
+      diveEl.style.removeProperty('--sx');
+      diveEl.style.removeProperty('--sy');
+      const pw0 = parseFloat(getComputedStyle(frameEl).width);
+      if (!pw0) return;
+      diveEl.style.setProperty('--pw', `${Math.round(pw0 * ratio) / ratio}px`);
+      const cs = getComputedStyle(frameEl);
+      const pw = parseFloat(cs.width);
+      const ph = parseFloat(cs.height);
+      const L = parseFloat(cs.left) - pw / 2;
+      const T = parseFloat(cs.top) - ph / 2;
+      diveEl.style.setProperty('--sx', `${(Math.round(L * ratio) / ratio - L).toFixed(4)}px`);
+      diveEl.style.setProperty('--sy', `${(Math.round(T * ratio) / ratio - T).toFixed(4)}px`);
+    };
+    let last = '';
+    let sprite = null;
+    let spritePx = 0;
+    const drawDots = () => {
+      snapFrame();
+      const cs = getComputedStyle(frameEl);
+      const pw = parseFloat(cs.width);
+      const ph = parseFloat(cs.height);
+      const W = dotsEl.clientWidth;
+      const H = dotsEl.clientHeight;
+      if (!pw || !ph || !W || !H) return;
+      const ratio = window.devicePixelRatio || 1;
+      const L = Math.round((parseFloat(cs.left) - pw / 2) * ratio) / ratio;
+      const T = Math.round((parseFloat(cs.top) - ph / 2) * ratio) / ratio;
+      // at most about 16 million canvas pixels, whatever the screen
+      const dpr = Math.min(ratio, 2, Math.sqrt(16e6 / (W * H)));
+      const key = [W, H, pw, L, T, dpr].join(',');
+      if (key === last) return;
+      last = key;
+      dotsEl.width = Math.round(W * dpr);
+      dotsEl.height = Math.round(H * dpr);
+      const g = dotsEl.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      g.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
+      const R = (RU / 1240) * pw;
+      const spx = Math.max(16, Math.min(128, Math.ceil(R * 2 * dpr * 4)));
+      if (spx !== spritePx) { sprite = makeSprite(spx); spritePx = spx; }
+      const sx = PX * pw;
+      const sy = PY * pw;
+      const ox = L + X0 * pw;
+      const oy = T + Y0 * pw;
+      const i0 = Math.floor((-R - ox) / sx) - 1;
+      const i1 = Math.ceil((W + R - ox) / sx) + 1;
+      const j0 = Math.floor((-R - oy) / sy) - 1;
+      const j1 = Math.ceil((H + R - oy) / sy) + 1;
+      for (let j = j0; j <= j1; j++) {
+        for (let i = i0; i <= i1; i++) {
+          g.drawImage(sprite, ox + i * sx - R, oy + j * sy - R, 2 * R, 2 * R);
+          g.drawImage(sprite, ox + (i + 0.5) * sx - R, oy + (j + 0.5) * sy - R, 2 * R, 2 * R);
+        }
+      }
+    };
+    let dotsT;
+    const queueDots = () => { clearTimeout(dotsT); dotsT = setTimeout(drawDots, 60); };
+    window.addEventListener('vf-measure', queueDots);
+    // on a resize or a turn of the phone, the collage takes its new size at once; the dots follow a moment later
+    window.addEventListener('resize', () => {
+      diveEl.style.removeProperty('--pw');
+      diveEl.style.removeProperty('--sx');
+      diveEl.style.removeProperty('--sy');
+    });
+    drawDots();
+  }
 
   // ---- buttons that show one piece at a time ----
   document.querySelectorAll('[role="tablist"]').forEach((list) => {
