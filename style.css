@@ -274,7 +274,7 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .dive__frame img { display: block; width: 100%; height: auto; }
 .dive__hint { font: 500 12px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--mute); }
 .dive__lede { font: 300 clamp(24px, 2.6vw, 38px)/1.28 var(--serif); max-width: 30ch; color: var(--ink); }
-.dive__hint, .dive__orbit, .dive__ext, .dive__dots { display: none; }
+.dive__hint, .dive__orbit, .dive__ext { display: none; }
 
 /* the one title of the opening: ViZi FunK in a round, funky retro letter, yellow and pink with a black outline
    and a red block shadow, like the lettering in his collage */
@@ -309,13 +309,13 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
    both growing from the collage's centre (cy: how far down the screen that centre sits) */
 .fx .dive__frame {
   left: 50%; top: calc(var(--cy) * 100%); margin: 0;
-  /* sx, sy: the script nudges the collage by less than a pixel so it lands on whole screen pixels and its dots stay in step */
+  /* sx, sy: the script nudges the collage by less than a pixel so it lands on whole screen pixels and stays crisp */
   transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(calc(1 + var(--ks) * 1.7));
   will-change: transform, opacity;
 }
 /* the collage's own background, carried on past its edges to fill the whole screen:
-   its green band, its white disc and its navy, rebuilt flat and lined up exactly with the collage,
-   with a soft copy of the collage in the middle for when the sharp one fades */
+   its green band and its navy, rebuilt flat and lined up exactly with the collage, the pictures at its edges
+   carried a little way out, and a soft copy of the collage in the middle for when the sharp one fades */
 .fx .dive__ext {
   --ew: calc(var(--pw) * 9); --eh: calc(var(--ew) * 1704 / 2880);
   --ex: calc(50% + var(--sx, 0px)); --ey: calc(var(--cy) * 100svh - var(--eh) * 853 / 1704 + var(--sy, 0px));
@@ -325,30 +325,15 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   transform: scale(calc(1 + var(--ks) * 1.7));
   opacity: calc(1 - var(--fs)); will-change: transform, opacity;
 }
-/* the halftone dots of the white disc, drawn by the script on the collage's own grid, so they meet its dots in step */
-.fx .dive__dots {
-  display: block; position: absolute; inset: 0; width: 100%; height: 100%;
-  -webkit-mask: url("assets/boom-paper-mask.png") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
-  mask: url("assets/boom-paper-mask.png") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
-  /* the dots soften away together with the sharp collage, so the blurred picture has no edge to show */
-  opacity: calc(1 - clamp(0, var(--k) * 7, 1));
-}
-/* as the dots fade, an even grey of the same tone takes their place, so the disc matches the soft copy of the collage */
-.fx .dive__ext::before {
-  content: ""; position: absolute; inset: 0; background: rgba(12, 12, 12, .14);
-  -webkit-mask: url("assets/boom-grey-mask.png") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
-  mask: url("assets/boom-grey-mask.png") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
-  opacity: clamp(0, calc(var(--k) * 7), 1);
-}
-/* the sharp collage sits on top and its edges melt, over a few percent, into that same background;
+/* the sharp collage sits on top and its edges melt, over a hair's width, into that same background;
    as soon as it starts coming toward you it hands over to the soft copy underneath,
    so the enlarged picture is always out of focus and never shows rough detail */
 .fx .dive__frame { width: var(--pw); z-index: 1; }
 .fx .dive__frame img {
   opacity: calc(1 - clamp(0, var(--k) * 8, 1));
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.043) 0.875%, rgba(0,0,0,0.156) 1.75%, rgba(0,0,0,0.316) 2.625%, rgba(0,0,0,0.500) 3.5%, rgba(0,0,0,0.684) 4.375%, rgba(0,0,0,0.844) 5.25%, rgba(0,0,0,0.957) 6.125%, #000 7%, #000 93%, rgba(0,0,0,0.957) 93.88%, rgba(0,0,0,0.844) 94.75%, rgba(0,0,0,0.684) 95.62%, rgba(0,0,0,0.500) 96.5%, rgba(0,0,0,0.316) 97.38%, rgba(0,0,0,0.156) 98.25%, rgba(0,0,0,0.043) 99.12%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.043) 1.25%, rgba(0,0,0,0.156) 2.5%, rgba(0,0,0,0.316) 3.75%, rgba(0,0,0,0.500) 5%, rgba(0,0,0,0.684) 6.25%, rgba(0,0,0,0.844) 7.5%, rgba(0,0,0,0.957) 8.75%, #000 10%, #000 93%, rgba(0,0,0,0.957) 93.88%, rgba(0,0,0,0.844) 94.75%, rgba(0,0,0,0.684) 95.62%, rgba(0,0,0,0.500) 96.5%, rgba(0,0,0,0.316) 97.38%, rgba(0,0,0,0.156) 98.25%, rgba(0,0,0,0.043) 99.12%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0.0%, rgba(0,0,0,0.043) 0.188%, rgba(0,0,0,0.156) 0.375%, rgba(0,0,0,0.316) 0.562%, rgba(0,0,0,0.500) 0.75%, rgba(0,0,0,0.684) 0.938%, rgba(0,0,0,0.844) 1.125%, rgba(0,0,0,0.957) 1.312%, #000 1.5%, #000 98.5%, rgba(0,0,0,0.957) 98.688%, rgba(0,0,0,0.844) 98.875%, rgba(0,0,0,0.684) 99.062%, rgba(0,0,0,0.500) 99.25%, rgba(0,0,0,0.316) 99.438%, rgba(0,0,0,0.156) 99.625%, rgba(0,0,0,0.043) 99.812%, transparent 100.0%), linear-gradient(to bottom, transparent 0.0%, rgba(0,0,0,0.043) 0.625%, rgba(0,0,0,0.156) 1.25%, rgba(0,0,0,0.316) 1.875%, rgba(0,0,0,0.500) 2.5%, rgba(0,0,0,0.684) 3.125%, rgba(0,0,0,0.844) 3.75%, rgba(0,0,0,0.957) 4.375%, #000 5%, #000 98.5%, rgba(0,0,0,0.957) 98.688%, rgba(0,0,0,0.844) 98.875%, rgba(0,0,0,0.684) 99.062%, rgba(0,0,0,0.500) 99.25%, rgba(0,0,0,0.316) 99.438%, rgba(0,0,0,0.156) 99.625%, rgba(0,0,0,0.043) 99.812%, transparent 100.0%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.043) 0.875%, rgba(0,0,0,0.156) 1.75%, rgba(0,0,0,0.316) 2.625%, rgba(0,0,0,0.500) 3.5%, rgba(0,0,0,0.684) 4.375%, rgba(0,0,0,0.844) 5.25%, rgba(0,0,0,0.957) 6.125%, #000 7%, #000 93%, rgba(0,0,0,0.957) 93.88%, rgba(0,0,0,0.844) 94.75%, rgba(0,0,0,0.684) 95.62%, rgba(0,0,0,0.500) 96.5%, rgba(0,0,0,0.316) 97.38%, rgba(0,0,0,0.156) 98.25%, rgba(0,0,0,0.043) 99.12%, transparent 100%), linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.043) 1.25%, rgba(0,0,0,0.156) 2.5%, rgba(0,0,0,0.316) 3.75%, rgba(0,0,0,0.500) 5%, rgba(0,0,0,0.684) 6.25%, rgba(0,0,0,0.844) 7.5%, rgba(0,0,0,0.957) 8.75%, #000 10%, #000 93%, rgba(0,0,0,0.957) 93.88%, rgba(0,0,0,0.844) 94.75%, rgba(0,0,0,0.684) 95.62%, rgba(0,0,0,0.500) 96.5%, rgba(0,0,0,0.316) 97.38%, rgba(0,0,0,0.156) 98.25%, rgba(0,0,0,0.043) 99.12%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0.0%, rgba(0,0,0,0.043) 0.188%, rgba(0,0,0,0.156) 0.375%, rgba(0,0,0,0.316) 0.562%, rgba(0,0,0,0.500) 0.75%, rgba(0,0,0,0.684) 0.938%, rgba(0,0,0,0.844) 1.125%, rgba(0,0,0,0.957) 1.312%, #000 1.5%, #000 98.5%, rgba(0,0,0,0.957) 98.688%, rgba(0,0,0,0.844) 98.875%, rgba(0,0,0,0.684) 99.062%, rgba(0,0,0,0.500) 99.25%, rgba(0,0,0,0.316) 99.438%, rgba(0,0,0,0.156) 99.625%, rgba(0,0,0,0.043) 99.812%, transparent 100.0%), linear-gradient(to bottom, transparent 0.0%, rgba(0,0,0,0.043) 0.625%, rgba(0,0,0,0.156) 1.25%, rgba(0,0,0,0.316) 1.875%, rgba(0,0,0,0.500) 2.5%, rgba(0,0,0,0.684) 3.125%, rgba(0,0,0,0.844) 3.75%, rgba(0,0,0,0.957) 4.375%, #000 5%, #000 98.5%, rgba(0,0,0,0.957) 98.688%, rgba(0,0,0,0.844) 98.875%, rgba(0,0,0,0.684) 99.062%, rgba(0,0,0,0.500) 99.25%, rgba(0,0,0,0.316) 99.438%, rgba(0,0,0,0.156) 99.625%, rgba(0,0,0,0.043) 99.812%, transparent 100.0%);
   mask-composite: intersect;
 }
 
@@ -381,22 +366,24 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   .fx .dive__fig { --w: calc(sin(calc(var(--g) * 9.42478)) * (1 - var(--g))); }
 }
 .dive.clear .dive__fig { visibility: hidden; }
-/* the stars, the basketball and the other pop-art pieces circle the collage, only while you scroll:
-   each sits on its own oval around the collage (rx, ry: its size against the collage), starts at an angle (oa),
-   turns by t degrees over the scroll, spins on itself (sp) and is pushed outward as the collage comes toward you */
-.fx .dive__orbit { display: block; inset: 0; z-index: 0; pointer-events: none; opacity: calc(1 - var(--fs)); }
+/* two 3D pieces sit in the navy beside the collage, a basketball on the right and a music note struck like lightning on the left.
+   They move only while you scroll: each turns a little on its own arc (oa: where it starts, t: how far it turns),
+   spins (sp) and grows toward you as it fades away (gr: their share of the scroll, done by a third of the way) */
+.fx .dive__orbit { display: block; inset: 0; z-index: 0; pointer-events: none; }
 .fx .dive__orbit .o {
   --zm: calc(1 + var(--ks) * 1.7);
-  --th: calc((var(--oa) + var(--t) * var(--p)) * 1deg);
+  --gr: clamp(0, calc(var(--p) / .34), 1);
+  --th: calc((var(--oa) + var(--t) * var(--gr)) * 1deg);
   position: absolute; left: 50%; top: calc(var(--cy) * 100%); display: block;
-  font-size: clamp(30px, 3.3vw, 58px); line-height: 0;
+  font-size: clamp(34px, min(7vw, 9svh), 84px); line-height: 0;
   transform:
     translate(-50%, -50%)
-    translate(calc(cos(var(--th)) * min(var(--pw) * var(--rx), 46vw) * var(--zm)),
-              calc(sin(var(--th)) * min(var(--pw) * 1.3315 * var(--ry), 44svh, calc(var(--cy) * 100svh - 84px)) * var(--zm)))
-    rotate(calc(var(--sp) * var(--p) * 1deg)) scale(calc(var(--s) * (1 + var(--ks) * .6)));
+    translate(calc(cos(var(--th)) * (var(--pw) * .5 + min(9vw, var(--pw) * .32)) * var(--zm)),
+              calc(sin(var(--th)) * var(--pw) * 1.3315 * .5 * var(--zm)))
+    rotate(calc(var(--sp) * var(--gr) * 1deg)) scale(calc(var(--s) * (1 + var(--gr) * var(--gr) * 1.9)));
+  opacity: clamp(0, calc((.78 - var(--gr)) / .5), 1);
 }
-.dive__orbit .o i { display: block; filter: drop-shadow(.06em .08em 0 rgba(22, 15, 10, .55)); }
+.dive__orbit .o i { display: block; filter: drop-shadow(.03em .07em .06em rgba(0, 0, 0, .45)); }
 .dive__orbit svg { display: block; }
 @supports not (transform: translate(calc(cos(1rad) * 1px))) {
   .fx .dive__orbit { display: none; }
@@ -413,13 +400,13 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   z-index: 3; left: 50%; top: calc(var(--cy) * 100% + var(--pw) * 1.3315 * .5);
   translate: -50% 6%; pointer-events: none;
-  font-size: clamp(40px, min(15vw, 15svh), 150px);
+  font-size: clamp(36px, min(13vw, 12svh), 140px);
   animation: logoIn 1.3s var(--spring) .15s both; animation-play-state: paused;
 }
 .fx.ready .dive__logo { animation-play-state: running; }
 .fx .dive__logo span {
   transform: scale(calc(1 + var(--p) * var(--p) * 5));
-  opacity: clamp(0, calc(1 - var(--p) * 4), 1);
+  opacity: clamp(0, calc(1 - var(--p) * 6), 1);
 }
 @keyframes logoIn {
   from { opacity: 0; transform: scale(.4) rotate(-6deg); filter: blur(18px); }
