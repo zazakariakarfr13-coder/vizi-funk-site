@@ -168,7 +168,7 @@
       el.style.setProperty('--p', String(p));
       if (el === sky) skyCover = p > 0.55;
       // the opening's floating words stop bobbing once they have left the screen
-      if (el.classList.contains('dive')) el.classList.toggle('still', p > 0.75);
+      if (el.classList.contains('dive')) { el.classList.toggle('still', p > 0.75); el.classList.toggle('clear', p > 0.47); }
     });
     if (lens) {
       const i = scenes.indexOf(lens.closest('[data-scene]'));
