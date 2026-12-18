@@ -277,19 +277,20 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .dive__lede { font: 300 clamp(24px, 2.6vw, 38px)/1.28 var(--serif); max-width: 30ch; color: var(--ink); }
 .dive__hint, .dive__glow, .dive__floats { display: none; }
 
-.fx .dive { --len: 280vh; }
+.fx .dive { --len: 330vh; }
 .fx .dive__stage { display: block; padding: 0; }
 .fx .dive__stage > * { position: absolute; }
 .fx .dive {
   /* q: the float; o: the door opens; k: the photo steps back; a: the door leaves; c: the first line comes forward */
   --q: clamp(0, calc(var(--p) / .7), 1);
-  --o: clamp(0, calc((var(--p) - .03) / .2), 1);
+  --o: clamp(0, calc((var(--p) - .02) / .2), 1);
   --os: calc(var(--o) * var(--o) * (3 - 2 * var(--o)));
-  --k: clamp(0, calc((var(--p) - .27) / .22), 1);
+  --k: clamp(0, calc((var(--p) - .23) / .29), 1);
   --ks: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
-  --a: clamp(0, calc((var(--p) - .45) / .08), 1);
-  --g: clamp(0, calc((var(--p) - .44) / .08), 1);
-  --c: clamp(0, calc((var(--p) - .49) / .2), 1);
+  --a: clamp(0, calc((var(--p) - .5) / .12), 1);
+  --as: calc(var(--a) * var(--a) * (3 - 2 * var(--a)));
+  --g: clamp(0, calc((var(--p) - .45) / .06), 1);
+  --c: clamp(0, calc((var(--p) - .5) / .22), 1);
   --cs: calc(var(--c) * var(--c) * (3 - 2 * var(--c)));
 }
 .fx .dive__glow {
@@ -299,9 +300,9 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 }
 /* the photo never grows past its own size, so it stays sharp */
 .fx .dive__frame {
-  left: 50%; top: 45%; width: min(28vw, 46svh, 318px); z-index: 1;
-  transform: translate(-50%, calc(-50% - var(--q) * 16svh)) scale(calc(1 - var(--a) * .1)) rotate(calc(var(--q) * -2deg));
-  opacity: calc(1 - var(--a));
+  left: 50%; top: 47%; width: min(30vw, 50svh, 400px); z-index: 1;
+  transform: translate(-50%, calc(-50% - var(--q) * 6svh)) scale(calc(1 + var(--as) * .9)) rotate(calc(var(--q) * -2deg));
+  opacity: calc(1 - var(--as)); will-change: transform, opacity;
 }
 
 /* the door: a carved cedar doorway with brass studs; its two halves slide apart like elevator doors */
@@ -319,16 +320,60 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   background: radial-gradient(70% 60% at 50% 58%, #2a1a12, #0a0605 85%);
 }
 .door img { position: relative; z-index: 1; }
-.door__leaf, .door::before, .door::after { display: none; }
+.door__leaf, .door__floor, .door__rays, .door__deep, .door__light { display: none; }
 
-.fx .door::before, .fx .door::after {
-  content: ""; display: block; position: absolute; z-index: 0; pointer-events: none;
-  border: 1px solid rgba(232, 199, 122, .28); border-radius: inherit;
+/* with motion the door is bigger than the photo: the photo keeps its own size (so it stays sharp)
+   and its pale sky melts into a light that fades out to the doorway's brown */
+.dive { --cap: 620px; }
+.fx .door { aspect-ratio: 5 / 6; background: linear-gradient(#170d08, #2a1810 62%, #3b2416); }
+.fx .door__him {
+  position: absolute; inset: 0; z-index: 1; display: block;
+  transform-origin: 50% 54%;
+  transform: translateY(calc(var(--ks) * -9%)) scale(calc(1 - var(--ks) * .64));
+  opacity: calc(1 - var(--g)); will-change: transform, opacity;
 }
-.fx .door::before { inset: 7% 8% 4%; }
-.fx .door::after { inset: 15% 17% 8%; border-color: rgba(231, 170, 196, .22); }
-/* the photo steps back into the doorway: it only ever gets smaller, so it stays sharp */
-.fx .door img { will-change: transform; transform-origin: 50% 62%; transform: scale(calc(1 - var(--ks) * .42)); opacity: calc(1 - var(--g)); }
+.fx .door img {
+  position: absolute; left: 50%; bottom: 0; translate: -50% 0;
+  width: min(78%, var(--cap)); max-width: none; height: auto;
+  border-radius: 0; box-shadow: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent), linear-gradient(to top, transparent, #000 10%, #000 66%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 11%, #000 89%, transparent), linear-gradient(to top, transparent, #000 10%, #000 66%, transparent);
+  mask-composite: intersect;
+}
+.fx .door__light {
+  display: block; position: absolute; left: 50%; top: 66%; width: 132%; height: 126%; translate: -50% -50%;
+  background: radial-gradient(closest-side, #eee6e2 0 60%, rgba(238, 230, 226, .85) 70%, rgba(214, 186, 160, .45) 83%, rgba(120, 80, 50, .1) 94%, rgba(120, 80, 50, 0) 100%);
+}
+/* the corridor he steps back into: a zellige floor, arches one behind the other, light from the far end */
+.fx .door__floor {
+  display: block; position: absolute; left: -40%; right: -40%; bottom: 0; height: 74%; z-index: 0;
+  background:
+    linear-gradient(rgba(23, 13, 8, .42), rgba(23, 13, 8, .42)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M0 0h40v40H0z' fill='%23e9dcc8'/%3E%3Cpath d='M20 4l4.6 11.4L36 20l-11.4 4.6L20 36l-4.6-11.4L4 20l11.4-4.6z' fill='%231f4a48'/%3E%3Cpath d='M20 12l2.3 5.7L28 20l-5.7 2.3L20 28l-2.3-5.7L12 20l5.7-2.3z' fill='%237a2f3a'/%3E%3Cpath d='M0 0l6 0 0 6zM40 0l-6 0 0 6zM0 40l6 0 0-6zM40 40l-6 0 0-6z' fill='%23c9a054'/%3E%3C/svg%3E") 50% 100% / 34px 34px;
+  transform-origin: 50% 100%; transform: perspective(320px) rotateX(58deg);
+  -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.95), rgba(0,0,0,.5) 45%, transparent 92%);
+  mask-image: linear-gradient(to top, rgba(0,0,0,.95), rgba(0,0,0,.5) 45%, transparent 92%);
+  opacity: calc(var(--ks) * .9);
+}
+.fx .door__rays {
+  display: block; position: absolute; inset: 0; z-index: 0;
+  background: repeating-conic-gradient(from -8deg at 50% 50%, rgba(247, 219, 150, .13) 0 3deg, transparent 3deg 14deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 8%, transparent 62%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 8%, transparent 62%);
+  opacity: calc(var(--ks) * 1.2 - .2);
+}
+.fx .door__deep { display: block; position: absolute; inset: 0; z-index: 0; }
+.door__deep i {
+  position: absolute; inset: 0; transform-origin: 50% 50%;
+  border-radius: 50% 50% 4px 4px / 38% 38% 4px 4px;
+  border: 3px solid rgba(232, 199, 122, .55);
+  box-shadow: inset 0 0 0 5px rgba(31, 74, 72, .55), inset 0 0 0 7px rgba(232, 199, 122, .35), inset 0 0 26px 10px rgba(10, 6, 4, .7);
+}
+.door__deep i:nth-child(1) { transform: scale(.86); background: rgba(60, 36, 22, .35); opacity: clamp(0, calc(var(--ks) * 3), 1); }
+.door__deep i:nth-child(2) { transform: scale(.68); background: rgba(96, 62, 40, .3); opacity: clamp(0, calc(var(--ks) * 3 - .5), .9); }
+.door__deep i:nth-child(3) { transform: scale(.52); background: rgba(150, 110, 80, .26); opacity: clamp(0, calc(var(--ks) * 3 - 1), .75); }
+.door__deep i:nth-child(4) { transform: scale(.39); background: rgba(214, 186, 160, .24); opacity: clamp(0, calc(var(--ks) * 3 - 1.5), .6); }
 
 .fx .door__leaf {
   display: block; position: absolute; top: 0; bottom: 0; width: 50.5%; z-index: 2;
@@ -382,20 +427,20 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 }
 .fx .dive__tag { left: var(--pad); top: 96px; z-index: 3; opacity: calc(1 - var(--q) * 4); }
 .fx .dive__title {
-  left: var(--pad); right: var(--pad); bottom: 7vh; z-index: 3;
+  left: var(--pad); right: var(--pad); bottom: 5vh; z-index: 3;
   opacity: calc(1 - var(--q) * 6); translate: 0 calc(var(--q) * -14vh);
 }
 .fx .dive__lede {
   z-index: 3; left: 50%; top: 50%; width: min(30ch, 84vw); max-width: none;
   font-size: clamp(30px, 4.2vw, 64px); line-height: 1.12;
-  /* the first line comes out of the doorway: small and high, then full size in the middle */
-  translate: -50% calc(-50% - (1 - var(--cs)) * 13vh); scale: calc(.55 + var(--cs) * .45); opacity: var(--cs);
+  /* the first line comes from deep inside the doorway: tiny at the far end, then full size in the middle */
+  translate: -50% calc(-50% - (1 - var(--cs)) * 6vh); scale: calc(.08 + var(--cs) * .92); opacity: clamp(0, calc(var(--cs) * 1.6), 1);
 }
 .fx .dive__hint {
   display: flex; flex-direction: column; align-items: center; gap: 12px;
-  left: 50%; bottom: 3vh; translate: -50% 0; z-index: 3; opacity: calc(1 - var(--q) * 8);
+  left: 50%; bottom: 1.5vh; translate: -50% 0; z-index: 3; opacity: calc(1 - var(--q) * 8);
 }
-.dive__hint span { width: 1px; height: 38px; background: linear-gradient(var(--rose), transparent); animation: hint 1.8s ease-in-out infinite; transform-origin: top; }
+.dive__hint span { width: 1px; height: 20px; background: linear-gradient(var(--rose), transparent); animation: hint 1.8s ease-in-out infinite; transform-origin: top; }
 @keyframes hint { 0% { scale: 1 0; } 50% { scale: 1 1; } 100% { scale: 1 1; opacity: 0; } }
 
 /* ---------- manifesto galaxy ---------- */
@@ -647,7 +692,8 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   .stat:nth-child(3) { border-left: 0; padding-left: 0; }
   .manifesto { padding: 12vh var(--pad) 8vh; }
   .sky__actions .pill { min-width: 230px; justify-content: center; }
-  .fx .dive__frame { width: min(58vw, 40svh, 310px); top: 42%; }
+  .fx .dive__frame { width: min(68vw, 44svh, 320px); top: 45%; }
+  .dive__frame ~ .dive__floats .f:first-child { --y: 16% !important; }
   .fx .door__leaf { background-size: 12px 15px, 12px 15px, 32px 32px, auto; }
   .dive__floats .f { font-size: calc(clamp(26px, 7.4vw, 44px) * var(--z)); }
   .fx .dive__glow { top: 40%; }
@@ -685,8 +731,45 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 }
 
 /* sharper screens: cap the opening frame so the photo is never shown past its 620px source */
-@media (min-resolution: 2.01dppx) { .dive__frame { max-width: 273px; } }
-@media (min-resolution: 2.27dppx) { .dive__frame { max-width: 222px; } }
-@media (min-resolution: 2.75dppx) { .dive__frame { max-width: 206px; } }
-@media (min-resolution: 3.01dppx) { .dive__frame { max-width: 170px; } }
-@media (min-resolution: 3.64dppx) { .dive__frame { max-width: 155px; } }
+@media (min-resolution: 2.01dppx) { html:not(.fx) .dive__frame { max-width: 273px; } }
+@media (min-resolution: 2.27dppx) { html:not(.fx) .dive__frame { max-width: 222px; } }
+@media (min-resolution: 2.75dppx) { html:not(.fx) .dive__frame { max-width: 206px; } }
+@media (min-resolution: 3.01dppx) { html:not(.fx) .dive__frame { max-width: 170px; } }
+@media (min-resolution: 3.64dppx) { html:not(.fx) .dive__frame { max-width: 155px; } }
+@media (min-resolution: 1.01dppx) { .dive { --cap: 496px; } }
+@media (min-resolution: 1.26dppx) { .dive { --cap: 413px; } }
+@media (min-resolution: 1.51dppx) { .dive { --cap: 354px; } }
+@media (min-resolution: 1.76dppx) { .dive { --cap: 310px; } }
+@media (min-resolution: 2.01dppx) { .dive { --cap: 275px; } }
+@media (min-resolution: 2.26dppx) { .dive { --cap: 248px; } }
+@media (min-resolution: 2.51dppx) { .dive { --cap: 206px; } }
+@media (min-resolution: 3.01dppx) { .dive { --cap: 177px; } }
+@media (min-resolution: 3.51dppx) { .dive { --cap: 155px; } }
+
+/* bigger door where the photo has room to stay sharp */
+@media (min-width: 861px) and (max-resolution: 1.25dppx) { .fx .dive__frame { width: min(34vw, 48svh, 520px); } }
+@media (min-width: 600px) and (max-width: 860px) { .fx .dive__frame { width: min(56vw, 40svh, 460px); } }
+
+/* the corridor clears away before the first line arrives */
+.fx .door__deep { opacity: clamp(0, calc(1 - var(--a) * 2.5), 1); }
+
+/* phones and tablets: the door fills most of the width, so the words that pass beside it
+   hug the screen edges, a little smaller, and never slide behind the door half-cut */
+@media (max-width: 860px) {
+  .fx .dive__tag { opacity: calc(1 - var(--q) * 12); }
+  .dive__glow + .dive__floats .f:is(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(6)),
+  .dive__frame ~ .dive__floats .f:is(:nth-child(5), :nth-child(6)) { font-size: calc(clamp(18px, 4.6vw, 32px) * var(--z)); }
+  .dive__glow + .dive__floats .f:is(:nth-child(1), :nth-child(4)),
+  .dive__frame ~ .dive__floats .f:nth-child(5) { --x: 2% !important; }
+  .dive__glow + .dive__floats .f:is(:nth-child(2), :nth-child(6)),
+  .dive__frame ~ .dive__floats .f:nth-child(6) { --x: 98% !important; transform: translateX(-100%); }
+}
+/* on phones the strip beside the door is too thin for a word, so the side words drift just in front of the door's outer edge
+   (never over the photo) instead of being cut by it */
+@media (max-width: 600px) {
+  .fx .dive__floats { z-index: auto; }
+  .dive__floats .f { z-index: 0; }
+  .dive__glow + .dive__floats .f:is(:nth-child(1), :nth-child(2), :nth-child(4), :nth-child(6)),
+  .dive__frame ~ .dive__floats .f:is(:nth-child(5), :nth-child(6)) { z-index: 2; }
+  .dive__frame ~ .dive__floats .f:nth-child(4) { display: none; }
+}
