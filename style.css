@@ -342,6 +342,28 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
    it stretches, swings from the top and settles, then fades before the first line comes forward.
    It grows to about 2.2 times at most, which its own 1164px source still covers, so it stays sharp.
    g: the spring's travel; w: its bounce, a swing that dies down */
+/* the white dotted circle around the sun is its own layer under the pictures: it sits exactly in the collage,
+   then grows and fades away together with the drawn ribbon. The soft copy of the pictures lies above it. */
+.dive__ring, .dive__soft { display: none; }
+.fx .dive__ring, .fx .dive__soft {
+  display: block; z-index: 0; pointer-events: none;
+  left: 50%; top: calc(var(--cy) * 100%); width: var(--pw); aspect-ratio: 1240 / 1651;
+  transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(calc(1 + var(--ks) * 1.7));
+  will-change: transform;
+}
+.fx .dive__soft { z-index: 1; }
+.fx .dive__soft img { display: block; width: 100%; height: 100%; opacity: calc(1 - var(--fs)); }
+.fx .dive__ring img {
+  --g: clamp(0, calc((var(--p) - .165) / .275), 1);
+  --gs: calc(var(--g) * var(--g) * (3 - 2 * var(--g)));
+  position: absolute; display: block; height: auto;
+  left: calc(15 / 1240 * 100%); top: calc(330 / 1651 * 100%); width: calc(1210 / 1240 * 100%);
+  transform-origin: 50% 50%;
+  transform: scale(calc(1 + var(--gs) * .6));
+  opacity: calc((1 - var(--gs)) * (1 - clamp(0, calc((var(--p) - .36) / .08), 1)));
+  filter: blur(calc(var(--gs) * 4px));
+}
+.dive.clear .dive__ring, .dive.clear .dive__soft { visibility: hidden; }
 .dive__fig { display: none; }
 .fx .dive__fig {
   --ph: calc(var(--pw) * 1651 / 1240);
