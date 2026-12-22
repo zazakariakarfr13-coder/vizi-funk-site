@@ -1,3 +1,5 @@
+/* the title's letter: Michroma (SIL Open Font License, see assets/fonts/Michroma-OFL.txt), served from the site itself */
+@font-face { font-family: "Michroma"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/fonts/Michroma.woff2") format("woff2"); }
 :root {
   --bg: #140f0c;
   --bg-2: #1c1511;
@@ -276,26 +278,22 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .dive__lede { font: 300 clamp(24px, 2.6vw, 38px)/1.28 var(--serif); max-width: 30ch; color: var(--ink); }
 .dive__hint, .dive__orbit, .dive__ext { display: none; }
 
-/* the one title of the opening: ViZi FunK in a round, funky retro letter, yellow and pink with a black outline
-   and a red block shadow, like the lettering in his collage */
+/* the one title of the opening: ViZi FunK in Michroma, wide and sharp, glowing like the planet's dots */
 .dive__logo {
-  margin: 0; font: 400 clamp(40px, 13vw, 130px)/1 "Shrikhand", "Permanent Marker", Georgia, serif;
+  margin: 0; font: 400 clamp(28px, 9.5vw, 100px)/1 "Michroma", "Inter", system-ui, sans-serif;
   letter-spacing: .01em; white-space: nowrap; color: #f6c63a;
 }
 /* starlight: pale letters that glow like the planet's dots, with a faint halftone of the same dots inside them */
 .dive__logo span {
-  display: inline-block; rotate: -4deg; padding: 0 .12em .1em; word-spacing: .14em;
+  display: inline-block; padding: 0 .1em .08em; letter-spacing: .03em; word-spacing: .06em;
   color: transparent;
-  background-image: radial-gradient(rgba(6, 22, 40, .13) 22%, transparent 28%), linear-gradient(180deg, #fffaf1 0%, #f4e7cf 48%, #bcd6ee 100%);
-  background-size: .07em .07em, 100% 100%;
+  background-image: linear-gradient(180deg, #fffaf1 0%, #f4e7cf 48%, #bcd6ee 100%);
   -webkit-background-clip: text; background-clip: text;
-  -webkit-text-stroke: .01em rgba(255, 247, 232, .55);
   filter: drop-shadow(0 0 .05em rgba(170, 210, 255, .55)) drop-shadow(0 0 .28em rgba(80, 140, 215, .38));
 }
 .dive__logo b {
   font-weight: 400; color: transparent;
-  background-image: radial-gradient(rgba(40, 10, 30, .12) 22%, transparent 28%), linear-gradient(180deg, #fff0f6 0%, #f6bcd3 50%, #ef8fb6 100%);
-  background-size: .07em .07em, 100% 100%;
+  background-image: linear-gradient(180deg, #fff0f6 0%, #f6bcd3 50%, #ef8fb6 100%);
   -webkit-background-clip: text; background-clip: text;
 }
 
@@ -441,7 +439,7 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   --spring: cubic-bezier(.34, 1.56, .64, 1);
   z-index: 3; left: 50%; top: calc(var(--cy) * 100% + var(--pr) * 1.4);
   translate: -50% 6%; pointer-events: none;
-  font-size: clamp(36px, min(13vw, 12svh), 140px);
+  font-size: clamp(26px, min(9.2vw, 9svh), 104px);
   animation: logoIn 1.3s var(--spring) .15s both; animation-play-state: paused;
 }
 .fx.ready .dive__logo { animation-play-state: running; }
