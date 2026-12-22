@@ -365,6 +365,14 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 }
 .dive.clear .dive__ring, .dive.clear .dive__soft { visibility: hidden; }
 .dive__fig { display: none; }
+/* ---------- the opening's planet: drawn live in WebGL by planet.js, centred on the box laid out here ---------- */
+.dive__planet { display: block; width: min(340px, 80vw); aspect-ratio: 1; }
+.dive__pbox { display: none; }
+.fx .dive { --pr: min(30vw, 21svh, 250px); --cy: .42; }
+.fx .dive__stage { background: radial-gradient(ellipse 80% 64% at 50% 42%, #0a2f4d 0%, #06213a 32%, #0a1520 62%, var(--bg) 100%); }
+.fx .dive__planet { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; z-index: 0; opacity: calc(1 - var(--fs)); pointer-events: none; }
+.fx .dive__pbox { display: block; visibility: hidden; left: 50%; top: calc(var(--cy) * 100%); width: calc(var(--pr) * 2); height: calc(var(--pr) * 2); translate: -50% -50%; }
+.dive.clear .dive__planet { visibility: hidden; }
 .fx .dive__fig {
   --ph: calc(var(--pw) * 1651 / 1240);
   --g: clamp(0, calc((var(--p) - .165) / .275), 1);
@@ -400,8 +408,8 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   font-size: clamp(34px, min(7vw, 9svh), 84px); line-height: 0;
   transform:
     translate(-50%, -50%)
-    translate(calc(cos(var(--th)) * (var(--pw) * .5 + min(9vw, var(--pw) * .32)) * var(--zm)),
-              calc(sin(var(--th)) * var(--pw) * 1.3315 * .5 * var(--zm)))
+    translate(calc(cos(var(--th)) * min(var(--pr) * 1.8, 50vw - 34px) * var(--zm)),
+              calc(sin(var(--th)) * var(--pr) * 1.2 * var(--zm)))
     rotate(calc(var(--sp) * var(--gr) * 1deg)) scale(calc(var(--s) * (1 + var(--gr) * var(--gr) * 1.9)));
   opacity: clamp(0, calc((.78 - var(--gr)) / .5), 1);
 }
@@ -420,7 +428,7 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
    then grows toward you and fades as you scroll */
 .fx .dive__logo {
   --spring: cubic-bezier(.34, 1.56, .64, 1);
-  z-index: 3; left: 50%; top: calc(var(--cy) * 100% + var(--pw) * 1.3315 * .5);
+  z-index: 3; left: 50%; top: calc(var(--cy) * 100% + var(--pr) * 1.4);
   translate: -50% 6%; pointer-events: none;
   font-size: clamp(36px, min(13vw, 12svh), 140px);
   animation: logoIn 1.3s var(--spring) .15s both; animation-play-state: paused;
@@ -749,3 +757,5 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   .fx .dive { --pw: min(56vw, 28svh, var(--pwmax, 560px)); }
   .fx .dive { --cy: .47; }
 }
+/* a phone on its side has no room under the title for the scroll hint */
+@media (max-height: 500px) { .fx .dive__hint { display: none; } }
