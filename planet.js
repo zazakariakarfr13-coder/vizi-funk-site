@@ -56,7 +56,7 @@ function start() {
       fragmentShader: `uniform vec3 uSun; varying vec3 vN; varying vec3 vV; varying vec3 vW;
         void main(){ float f = pow(1. - max(dot(vN, vV), 0.), 3.);
           float l = smoothstep(-.2, .9, dot(vW, uSun));
-          vec3 c = mix(vec3(.012,.05,.085), vec3(.03,.13,.21), l);
+          vec3 c = mix(vec3(.008,.035,.062), vec3(.024,.1,.17), l);
           c += f * mix(vec3(.25,.45,.62), vec3(.95,.82,.55), .25) * (.35 + .65 * l);
           gl_FragColor = vec4(c, 1.); }`,
     }),
@@ -72,7 +72,7 @@ function start() {
       vertexShader: `varying vec3 vN; varying vec3 vV;
         void main(){ vN = normalize(normalMatrix*normal); vec4 mv = modelViewMatrix*vec4(position,1.); vV = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }`,
       fragmentShader: `uniform float uO; varying vec3 vN; varying vec3 vV;
-        void main(){ float d = dot(vN, vV); float g = pow(clamp(.62 + d, 0., 1.), 5.) * .9;
+        void main(){ float d = dot(vN, vV); float g = pow(clamp(.62 + d, 0., 1.), 5.) * .6;
           gl_FragColor = vec4(vec3(.42,.66,.86) * g * uO, g * uO); }`,
       side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
     }),
@@ -119,6 +119,37 @@ function start() {
   const land = dotsFrom(LAND, 1.003, 0.62, 0.95);
   const coast = dotsFrom(COAST, 1.006, 1.0, 1.2);
   planet.add(land, coast);
+
+  // ---------- a small moon in dots that circles the planet, and a far planet sitting in the dark ----------
+  const fibDots = (n, r) => {
+    const pos = new Float32Array(n * 3), ar = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const y = 1 - 2 * (i + 0.5) / n, rr = Math.sqrt(1 - y * y), th = Math.PI * (1 + Math.sqrt(5)) * i;
+      pos[3 * i] = r * rr * Math.cos(th); pos[3 * i + 1] = r * y; pos[3 * i + 2] = r * rr * Math.sin(th);
+      ar[i] = rnd();
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aR', new THREE.BufferAttribute(ar, 1));
+    return g;
+  };
+  const body = (r, dots, bright, size) => {
+    const grp = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.SphereGeometry(r * 0.985, 40, 28), ocean.material);
+    const pts = new THREE.Points(fibDots(dots, r), dotMat(bright, size));
+    pts.renderOrder = 1;
+    grp.add(core, pts);
+    return { grp, pts };
+  };
+  const moon = body(0.2, 900, 0.55, 0.8);
+  const moonOrbit = new THREE.Group();
+  moonOrbit.rotation.set(0.5, 0, -0.42);
+  moonOrbit.add(moon.grp);
+  scene.add(moonOrbit);
+  const far = body(0.5, 2400, 0.24, 0.7);
+  far.grp.position.set(5.2, 2.5, -13);
+  far.grp.rotation.z = -0.5;
+  scene.add(far.grp);
 
   // ---------- the dust: a tilted ring around the planet and a thin haze further out ----------
   const PAL = [
@@ -209,7 +240,7 @@ function start() {
   const clumpFrame = new THREE.Group();
   scene.add(clumpFrame);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+  scene.add(new THREE.AmbientLight(0xffffff, 0.2));
   const key = new THREE.DirectionalLight(0xfff3e2, 2.2); key.position.set(-3, 2.6, 3.2); scene.add(key);
   const rim = new THREE.DirectionalLight(0xf6b21a, 1.1); rim.position.set(3.5, -1.2, -2.5); scene.add(rim);
   const fill = new THREE.DirectionalLight(0xef8fb6, 0.5); fill.position.set(2, 3, 1); scene.add(fill);
@@ -233,7 +264,7 @@ function start() {
     camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
     camera.updateProjectionMatrix();
     const K = px * D0() * pr / 100;
-    [land, coast, { material: dustMat }].forEach((d) => { d.material.uniforms.uK.value = K; d.material.uniforms.uDpr.value = px; });
+    [land, coast, moon.pts, far.pts, { material: dustMat }].forEach((d) => { d.material.uniforms.uK.value = K; d.material.uniforms.uDpr.value = px; });
     frame(performance.now(), true);
   };
 
@@ -266,6 +297,13 @@ function start() {
     const tt = still ? 8 : t;
     dustMat.uniforms.uT.value = tt;
     land.material.uniforms.uT.value = tt; coast.material.uniforms.uT.value = tt;
+    moon.pts.material.uniforms.uT.value = tt; far.pts.material.uniforms.uT.value = tt;
+    // the moon goes round once in about a minute and turns slowly itself; the far planet barely moves
+    const ma = 2.3 + tt * 0.1 + p * 1.2;
+    moon.grp.position.set(Math.cos(ma) * 2.05, 0, Math.sin(ma) * 2.05);
+    moon.grp.rotation.y = tt * 0.05;
+    far.grp.rotation.y = tt * 0.02;
+    far.grp.position.x = 5.2 + ks * 1.5;
     dustMat.uniforms.uO.value = 1 - fs * 0.6;
     halo.material.uniforms.uO.value = 1 - fs;
     // cubes

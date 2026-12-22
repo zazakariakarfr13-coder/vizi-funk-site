@@ -282,12 +282,22 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   margin: 0; font: 400 clamp(40px, 13vw, 130px)/1 "Shrikhand", "Permanent Marker", Georgia, serif;
   letter-spacing: .01em; white-space: nowrap; color: #f6c63a;
 }
+/* starlight: pale letters that glow like the planet's dots, with a faint halftone of the same dots inside them */
 .dive__logo span {
   display: inline-block; rotate: -4deg; padding: 0 .12em .1em; word-spacing: .14em;
-  -webkit-text-stroke: .05em #160f0a; paint-order: stroke fill;
-  text-shadow: .045em .05em 0 #e3382d, .075em .085em 0 #160f0a;
+  color: transparent;
+  background-image: radial-gradient(rgba(6, 22, 40, .13) 22%, transparent 28%), linear-gradient(180deg, #fffaf1 0%, #f4e7cf 48%, #bcd6ee 100%);
+  background-size: .07em .07em, 100% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: .01em rgba(255, 247, 232, .55);
+  filter: drop-shadow(0 0 .05em rgba(170, 210, 255, .55)) drop-shadow(0 0 .28em rgba(80, 140, 215, .38));
 }
-.dive__logo b { font-weight: 400; color: #ef8fb6; }
+.dive__logo b {
+  font-weight: 400; color: transparent;
+  background-image: radial-gradient(rgba(40, 10, 30, .12) 22%, transparent 28%), linear-gradient(180deg, #fff0f6 0%, #f6bcd3 50%, #ef8fb6 100%);
+  background-size: .07em .07em, 100% 100%;
+  -webkit-background-clip: text; background-clip: text;
+}
 
 .fx .dive { --len: 330vh; }
 .fx .dive__stage { display: block; padding: 0; }
@@ -367,9 +377,10 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .dive__fig { display: none; }
 /* ---------- the opening's planet: drawn live in WebGL by planet.js, centred on the box laid out here ---------- */
 .dive__planet { display: block; width: min(340px, 80vw); aspect-ratio: 1; }
+.dive__stage { background: radial-gradient(ellipse 78% 60% at 50% 42%, #061d33 0%, #041427 30%, #070c13 60%, #0b0907 100%); }
 .dive__pbox { display: none; }
 .fx .dive { --pr: min(30vw, 21svh, 250px); --cy: .42; }
-.fx .dive__stage { background: radial-gradient(ellipse 80% 64% at 50% 42%, #0a2f4d 0%, #06213a 32%, #0a1520 62%, var(--bg) 100%); }
+.fx .dive__stage { background: radial-gradient(ellipse 78% 60% at 50% 42%, #061d33 0%, #041427 30%, #070c13 60%, #0b0907 100%); }
 .fx .dive__planet { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; z-index: 0; opacity: calc(1 - var(--fs)); pointer-events: none; }
 .fx .dive__pbox { display: block; visibility: hidden; left: 50%; top: calc(var(--cy) * 100%); width: calc(var(--pr) * 2); height: calc(var(--pr) * 2); translate: -50% -50%; }
 .dive.clear .dive__planet { visibility: hidden; }
