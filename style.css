@@ -99,8 +99,8 @@ body::after {
 .bar__index { display: flex; gap: 22px; font-size: 13px; color: var(--dim); }
 .bar__index a span { color: var(--mute); margin-right: 6px; }
 .bar__index a:hover { color: var(--ink); }
-.bar__mark { font: 500 26px/1 var(--serif); letter-spacing: .02em; }
-.bar .pill { justify-self: end; }
+.bar__mark { font: 500 26px/1 var(--serif); letter-spacing: .02em; white-space: nowrap; }
+.bar .pill { justify-self: end; white-space: nowrap; }
 .pill {
   display: inline-flex; align-items: center; gap: 8px;
   font: 500 13px/1 var(--sans); letter-spacing: .04em;
@@ -768,3 +768,5 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 }
 /* a phone on its side has no room under the title for the scroll hint */
 @media (max-height: 500px) { .fx .dive__hint { display: none; } }
+/* the smallest phones: the header's name and its Supermarket Decoder button share one line */
+@media (max-width: 370px) { .bar__mark { font-size: 19px; } .bar .pill { padding: 10px 12px; font-size: 12px; letter-spacing: .01em; gap: 5px; } }
