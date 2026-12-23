@@ -1,5 +1,5 @@
 // The opening: a planet drawn in glowing dots that turns on its tilt like a real one,
-// wrapped in a ring of dust and small floating cubes, in the site's colours.
+// wrapped in a ring of dust and small asteroids, in the site's colours.
 // Scrolling flies you toward it, through the dust, and the planet fades as the first line comes in.
 import * as THREE from './assets/vendor/three.module.min.js';
 import { LAND, COAST } from './assets/land-dots.js';
@@ -214,31 +214,45 @@ function start() {
   });
   scene.add(haze);
 
-  // ---------- floating cubes: small pieces riding in the belt, and loose clumps drifting behind ----------
-  const cubeMat = new THREE.MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.5, metalness: 0.08 });
-  const cubes = [];
-  for (let i = 0; i < 70; i++) {
-    const r = 1.38 + Math.pow(rnd(), 1.4) * 1.5;
-    cubes.push({ kind: 0, r, t: rnd() * Math.PI * 2, y: gauss() * 0.05 * r, w: 0.16 * Math.pow(r, -1.5),
-      s: 0.012 + Math.pow(rnd(), 2.4) * 0.05, ax: new THREE.Vector3(gauss(), gauss(), gauss()).normalize(), sp: 0.2 + rnd() * 0.8 });
-  }
-  const clumps = [
-    { c: new THREE.Vector3(-3.2, 1.25, -3.4), n: 46, sp: 0.55 },
-    { c: new THREE.Vector3(3.4, -1.1, -4.2), n: 40, sp: 0.6 },
-    { c: new THREE.Vector3(2.4, 2.0, -6.5), n: 26, sp: 0.5 },
-  ];
-  clumps.forEach((cl, ci) => {
-    for (let i = 0; i < cl.n; i++) {
-      const o = new THREE.Vector3(gauss(), gauss() * 0.8, gauss()).multiplyScalar(cl.sp * Math.pow(rnd(), 0.6));
-      cubes.push({ kind: 1, cl: ci, o, s: 0.025 + Math.pow(rnd(), 2) * 0.12,
-        ax: new THREE.Vector3(gauss(), gauss(), gauss()).normalize(), sp: 0.08 + rnd() * 0.3, ph: rnd() * 6.28 });
+  // ---------- asteroids: small rough rocks riding in the dust belt, and a few loose ones drifting further out ----------
+  // one rock shape, made lumpy and faceted, shared by every asteroid; each one gets its own stretch and turn
+  const rockGeo = new THREE.IcosahedronGeometry(1, 1);
+  {
+    const p = rockGeo.attributes.position, tmp = new THREE.Vector3();
+    const bumps = Array.from({ length: 5 }, () => new THREE.Vector3(gauss(), gauss(), gauss()).normalize());
+    const seen = new Map();
+    for (let i = 0; i < p.count; i++) {
+      tmp.fromBufferAttribute(p, i);
+      const key = tmp.x.toFixed(4) + ',' + tmp.y.toFixed(4) + ',' + tmp.z.toFixed(4);
+      let k = seen.get(key);
+      if (k === undefined) {
+        k = 0.82 + rnd() * 0.3;
+        bumps.forEach((d) => { k -= Math.max(0, tmp.dot(d) - 0.55) * 0.5; });
+        seen.set(key, k);
+      }
+      tmp.multiplyScalar(k);
+      p.setXYZ(i, tmp.x, tmp.y, tmp.z);
     }
-  });
-  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), cubeMat, cubes.length);
+    rockGeo.computeVertexNormals();
+  }
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x9a9088, roughness: 0.95, metalness: 0.02, flatShading: true });
+  const rocks = [];
+  const shape = () => new THREE.Vector3(0.7 + rnd() * 0.6, 0.55 + rnd() * 0.45, 0.7 + rnd() * 0.5);
+  for (let i = 0; i < 90; i++) {
+    const r = 1.38 + Math.pow(rnd(), 1.4) * 1.5;
+    rocks.push({ kind: 0, r, t: rnd() * Math.PI * 2, y: gauss() * 0.04 * r, w: 0.16 * Math.pow(r, -1.5),
+      s: 0.008 + Math.pow(rnd(), 2.6) * 0.03, sh: shape(),
+      ax: new THREE.Vector3(gauss(), gauss(), gauss()).normalize(), sp: 0.15 + rnd() * 0.5 });
+  }
+  for (let i = 0; i < 46; i++) {
+    const o = new THREE.Vector3(gauss() * 3.4, gauss() * 1.6, -2 - rnd() * 6);
+    if (Math.abs(o.x) < 1.6 && Math.abs(o.y) < 1.2) o.x += o.x < 0 ? -1.8 : 1.8;
+    rocks.push({ kind: 1, o, s: 0.012 + Math.pow(rnd(), 2.2) * 0.045, sh: shape(),
+      ax: new THREE.Vector3(gauss(), gauss(), gauss()).normalize(), sp: 0.05 + rnd() * 0.2, ph: rnd() * 6.28 });
+  }
+  const inst = new THREE.InstancedMesh(rockGeo, rockMat, rocks.length);
   inst.frustumCulled = false;
   scene.add(inst);
-  const clumpFrame = new THREE.Group();
-  scene.add(clumpFrame);
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.2));
   const key = new THREE.DirectionalLight(0xfff3e2, 2.2); key.position.set(-3, 2.6, 3.2); scene.add(key);
@@ -306,22 +320,21 @@ function start() {
     far.grp.position.x = 5.2 + ks * 1.5;
     dustMat.uniforms.uO.value = 1 - fs * 0.6;
     halo.material.uniforms.uO.value = 1 - fs;
-    // cubes
+    // asteroids
     const spread = 1 + ks * 1.6;
-    for (let i = 0; i < cubes.length; i++) {
-      const c = cubes[i];
+    for (let i = 0; i < rocks.length; i++) {
+      const c = rocks[i];
       if (c.kind === 0) {
-        const a = c.t + tt * c.w * 1.0;
+        const a = c.t + tt * c.w;
         v.set(Math.cos(a) * c.r, c.y, Math.sin(a) * c.r).applyEuler(ringFrame.rotation);
       } else {
-        const cl = clumps[c.cl];
-        v.copy(c.o).multiplyScalar(spread).add(cl.c);
-        v.x += Math.sin(tt * 0.21 + c.ph) * 0.05; v.y += Math.cos(tt * 0.17 + c.ph) * 0.05;
-        v.applyAxisAngle(UP, tt * 0.025);
+        v.copy(c.o); v.x *= spread; v.y *= spread;
+        v.x += Math.sin(tt * 0.11 + c.ph) * 0.06; v.y += Math.cos(tt * 0.09 + c.ph) * 0.05;
+        v.applyAxisAngle(UP, tt * 0.015);
       }
       q.setFromAxisAngle(c.ax, tt * c.sp + i);
       const s = c.s * (1 - fs);
-      sc.set(s, s, s);
+      sc.set(s * c.sh.x, s * c.sh.y, s * c.sh.z);
       m4.compose(v, q, sc);
       inst.setMatrixAt(i, m4);
     }
