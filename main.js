@@ -203,37 +203,6 @@
   measureScenes();
   onScroll();
 
-  // ---- the opening: the collage is set on whole screen pixels (its width too), so it stays crisp and its background lines up ----
-  const diveEl = document.querySelector('.dive');
-  const frameEl = fx && diveEl ? diveEl.querySelector('.dive__frame') : null;
-  if (frameEl) {
-    const snapFrame = () => {
-      const ratio = window.devicePixelRatio || 1;
-      diveEl.style.removeProperty('--pw');
-      diveEl.style.removeProperty('--sx');
-      diveEl.style.removeProperty('--sy');
-      const pw0 = parseFloat(getComputedStyle(frameEl).width);
-      if (!pw0) return;
-      diveEl.style.setProperty('--pw', `${Math.round(pw0 * ratio) / ratio}px`);
-      const cs = getComputedStyle(frameEl);
-      const pw = parseFloat(cs.width);
-      const ph = parseFloat(cs.height);
-      const L = parseFloat(cs.left) - pw / 2;
-      const T = parseFloat(cs.top) - ph / 2;
-      diveEl.style.setProperty('--sx', `${(Math.round(L * ratio) / ratio - L).toFixed(4)}px`);
-      diveEl.style.setProperty('--sy', `${(Math.round(T * ratio) / ratio - T).toFixed(4)}px`);
-    };
-    let snapT;
-    window.addEventListener('vf-measure', () => { clearTimeout(snapT); snapT = setTimeout(snapFrame, 60); });
-    // on a resize or a turn of the phone, the collage takes its new size at once and is snapped again a moment later
-    window.addEventListener('resize', () => {
-      diveEl.style.removeProperty('--pw');
-      diveEl.style.removeProperty('--sx');
-      diveEl.style.removeProperty('--sy');
-    });
-    snapFrame();
-  }
-
   // ---- buttons that show one piece at a time ----
   document.querySelectorAll('[role="tablist"]').forEach((list) => {
     const tabs = [...list.querySelectorAll('[role="tab"]')];

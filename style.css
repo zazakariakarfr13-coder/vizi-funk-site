@@ -267,21 +267,19 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .facts li { padding: 22px 22px 0 0; color: var(--dim); font-size: 15px; }
 .facts li + li { padding-left: 22px; border-left: 1px solid var(--line); }
 
-/* ---------- opening: his collage, its background grown out around it, comes toward you, blurs and clears ---------- */
+/* ---------- opening: a planet drawn in glowing dots; scrolling flies you toward it and the first line comes in ---------- */
 .dive__stage {
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 26px;
   padding: 120px var(--pad) 10vh;
 }
-.dive__frame { width: min(310px, 72vw); margin: 0; }
-.dive__frame img { display: block; width: 100%; height: auto; }
 .dive__hint { font: 500 12px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: var(--mute); }
 .dive__lede { font: 300 clamp(24px, 2.6vw, 38px)/1.28 var(--serif); max-width: 30ch; color: var(--ink); }
-.dive__hint, .dive__orbit, .dive__ext { display: none; }
+.dive__hint { display: none; }
 
 /* the one title of the opening: ViZi FunK in Michroma, wide and sharp, glowing like the planet's dots */
 .dive__logo {
   margin: 0; font: 400 clamp(28px, 9.5vw, 100px)/1 "Michroma", "Inter", system-ui, sans-serif;
-  letter-spacing: .01em; white-space: nowrap; color: #f6c63a;
+  letter-spacing: .01em; white-space: nowrap; color: #f4e7cf;
 }
 /* starlight: pale letters that glow like the planet's dots, with a faint halftone of the same dots inside them */
 .dive__logo span {
@@ -301,78 +299,15 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .fx .dive__stage { display: block; padding: 0; }
 .fx .dive__stage > * { position: absolute; }
 .fx .dive {
-  /* pw: the collage's width, kept small enough that it is never shown past its 1240px source
-     q: the float; k: the collage comes toward you; f: it clears away; a: the page dims; c: the first line comes forward */
-  --pw: min(34vw, 46.5svh, var(--pwmax, 560px)); --cy: .47;
+  /* q: the float; k: you fly toward the planet; f: it fades away; a: the page dims; c: the first line comes forward */
   --q: clamp(0, calc(var(--p) / .7), 1);
   --k: clamp(0, calc((var(--p) - .12) / .4), 1);
-  --ks: calc(var(--k) * var(--k) * (3 - 2 * var(--k)));
   --f: clamp(0, calc((var(--k) - .25) / .6), 1);
   --fs: calc(var(--f) * var(--f) * (3 - 2 * var(--f)));
   --a: clamp(0, calc((var(--p) - .42) / .14), 1);
   --c: clamp(0, calc((var(--p) - .38) / .22), 1);
   --cs: calc(var(--c) * var(--c) * (3 - 2 * var(--c)));
 }
-/* the collage and its grown-out background move as one: they come toward you together,
-   both growing from the collage's centre (cy: how far down the screen that centre sits) */
-.fx .dive__frame {
-  left: 50%; top: calc(var(--cy) * 100%); margin: 0;
-  /* sx, sy: the script nudges the collage by less than a pixel so it lands on whole screen pixels and stays crisp */
-  transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(calc(1 + var(--ks) * 1.7));
-  will-change: transform, opacity;
-}
-/* the collage's own background, carried on past its edges to fill the whole screen:
-   its green band and its navy, rebuilt flat and lined up exactly with the collage, the pictures at its edges
-   carried a little way out, and a soft copy of the collage in the middle for when the sharp one fades */
-.fx .dive__ext {
-  --ew: calc(var(--pw) * 9); --eh: calc(var(--ew) * 1704 / 2880);
-  --ex: calc(50% + var(--sx, 0px)); --ey: calc(var(--cy) * 100svh - var(--eh) * 853 / 1704 + var(--sy, 0px));
-  display: block; inset: 0; z-index: 0;
-  background: #053c62 url("assets/boom-field.webp") var(--ex) var(--ey) / var(--ew) var(--eh) no-repeat;
-  transform-origin: 50% calc(var(--cy) * 100%);
-  transform: scale(calc(1 + var(--ks) * 1.7));
-  opacity: calc(1 - var(--fs)); will-change: transform, opacity;
-}
-/* the sharp collage sits on top and its edges melt, over a hair's width, into that same background;
-   as soon as it starts coming toward you it hands over to the soft copy underneath,
-   so the enlarged picture is always out of focus and never shows rough detail */
-.fx .dive__frame { width: var(--pw); z-index: 1; }
-.fx .dive__frame img {
-  opacity: calc(1 - clamp(0, var(--k) * 8, 1));
-  -webkit-mask-image: linear-gradient(to right, transparent 0.0%, rgba(0,0,0,0.043) 0.188%, rgba(0,0,0,0.156) 0.375%, rgba(0,0,0,0.316) 0.562%, rgba(0,0,0,0.500) 0.75%, rgba(0,0,0,0.684) 0.938%, rgba(0,0,0,0.844) 1.125%, rgba(0,0,0,0.957) 1.312%, #000 1.5%, #000 98.5%, rgba(0,0,0,0.957) 98.688%, rgba(0,0,0,0.844) 98.875%, rgba(0,0,0,0.684) 99.062%, rgba(0,0,0,0.500) 99.25%, rgba(0,0,0,0.316) 99.438%, rgba(0,0,0,0.156) 99.625%, rgba(0,0,0,0.043) 99.812%, transparent 100.0%), linear-gradient(to bottom, transparent 0.0%, rgba(0,0,0,0.043) 0.625%, rgba(0,0,0,0.156) 1.25%, rgba(0,0,0,0.316) 1.875%, rgba(0,0,0,0.500) 2.5%, rgba(0,0,0,0.684) 3.125%, rgba(0,0,0,0.844) 3.75%, rgba(0,0,0,0.957) 4.375%, #000 5%, #000 98.5%, rgba(0,0,0,0.957) 98.688%, rgba(0,0,0,0.844) 98.875%, rgba(0,0,0,0.684) 99.062%, rgba(0,0,0,0.500) 99.25%, rgba(0,0,0,0.316) 99.438%, rgba(0,0,0,0.156) 99.625%, rgba(0,0,0,0.043) 99.812%, transparent 100.0%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to right, transparent 0.0%, rgba(0,0,0,0.043) 0.188%, rgba(0,0,0,0.156) 0.375%, rgba(0,0,0,0.316) 0.562%, rgba(0,0,0,0.500) 0.75%, rgba(0,0,0,0.684) 0.938%, rgba(0,0,0,0.844) 1.125%, rgba(0,0,0,0.957) 1.312%, #000 1.5%, #000 98.5%, rgba(0,0,0,0.957) 98.688%, rgba(0,0,0,0.844) 98.875%, rgba(0,0,0,0.684) 99.062%, rgba(0,0,0,0.500) 99.25%, rgba(0,0,0,0.316) 99.438%, rgba(0,0,0,0.156) 99.625%, rgba(0,0,0,0.043) 99.812%, transparent 100.0%), linear-gradient(to bottom, transparent 0.0%, rgba(0,0,0,0.043) 0.625%, rgba(0,0,0,0.156) 1.25%, rgba(0,0,0,0.316) 1.875%, rgba(0,0,0,0.500) 2.5%, rgba(0,0,0,0.684) 3.125%, rgba(0,0,0,0.844) 3.75%, rgba(0,0,0,0.957) 4.375%, #000 5%, #000 98.5%, rgba(0,0,0,0.957) 98.688%, rgba(0,0,0,0.844) 98.875%, rgba(0,0,0,0.684) 99.062%, rgba(0,0,0,0.500) 99.25%, rgba(0,0,0,0.316) 99.438%, rgba(0,0,0,0.156) 99.625%, rgba(0,0,0,0.043) 99.812%, transparent 100.0%);
-  mask-composite: intersect;
-}
-
-/* the face drawn in the peeled ribbon, cut out of the collage as its own sharp layer, sitting exactly on top of it.
-   While the rest of the collage blurs toward you, the ribbon springs out of it like a coil:
-   it stretches, swings from the top and settles, then fades before the first line comes forward.
-   It grows to about 2.2 times at most, which its own 1164px source still covers, so it stays sharp.
-   g: the spring's travel; w: its bounce, a swing that dies down */
-/* the white dotted circle around the sun is its own layer under the pictures: it sits exactly in the collage,
-   then grows and fades away together with the drawn ribbon. The soft copy of the pictures lies above it. */
-.dive__ring, .dive__soft { display: none; }
-.fx .dive__ring, .fx .dive__soft {
-  display: block; z-index: 0; pointer-events: none;
-  left: 50%; top: calc(var(--cy) * 100%); width: var(--pw); aspect-ratio: 1240 / 1651;
-  transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 0px))) scale(calc(1 + var(--ks) * 1.7));
-  will-change: transform;
-}
-.fx .dive__soft { z-index: 1; }
-.fx .dive__soft img { display: block; width: 100%; height: 100%; opacity: calc(1 - var(--fs)); }
-.fx .dive__ring img {
-  --g: clamp(0, calc((var(--p) - .165) / .275), 1);
-  --gs: calc(var(--g) * var(--g) * (3 - 2 * var(--g)));
-  position: absolute; display: block; height: auto;
-  left: calc(15 / 1240 * 100%); top: calc(330 / 1651 * 100%); width: calc(1210 / 1240 * 100%);
-  transform-origin: 50% 50%;
-  transform: scale(calc(1 + var(--gs) * .6));
-  opacity: calc((1 - var(--gs)) * (1 - clamp(0, calc((var(--p) - .36) / .08), 1)));
-  filter: blur(calc(var(--gs) * 4px));
-}
-.dive.clear .dive__ring, .dive.clear .dive__soft { visibility: hidden; }
-.dive__fig { display: none; }
 /* ---------- the opening's planet: drawn live in WebGL by planet.js, centred on the box laid out here ---------- */
 .dive__planet { display: block; width: min(340px, 80vw); aspect-ratio: 1; }
 .dive__stage { background: radial-gradient(ellipse 78% 60% at 50% 42%, #061d33 0%, #041427 30%, #070c13 60%, #0b0907 100%); }
@@ -382,52 +317,16 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .fx .dive__planet { inset: 0; width: 100%; height: 100%; aspect-ratio: auto; z-index: 0; opacity: calc(1 - var(--fs)); pointer-events: none; }
 .fx .dive__pbox { display: block; visibility: hidden; left: 50%; top: calc(var(--cy) * 100%); width: calc(var(--pr) * 2); height: calc(var(--pr) * 2); translate: -50% -50%; }
 .dive.clear .dive__planet { visibility: hidden; }
-.fx .dive__fig {
-  --ph: calc(var(--pw) * 1651 / 1240);
-  --g: clamp(0, calc((var(--p) - .165) / .275), 1);
-  --gs: calc(var(--g) * var(--g) * (3 - 2 * var(--g)));
-  --w: 0;
-  --lock: calc(1 + min(var(--ks), .05) * 1.7);
-  --grow: calc(1 + var(--gs) * 1);
-  display: block; z-index: 2; pointer-events: none; height: auto;
-  width: calc(var(--pw) * .511199);
-  left: calc(50% - var(--pw) * .5 + var(--pw) * .243742 + var(--sx, 0px));
-  top: calc(var(--cy) * 100% - var(--ph) * .5 + var(--ph) * .378298 + var(--sy, 0px));
-  /* it grows from the collage's centre, so it stays locked on the collage while that hands over to its blurred copy */
-  transform-origin: 50.13% 19.66%;
-  transform: translateY(calc(var(--gs) * var(--ph) * -.3)) rotate(calc(var(--w) * 9deg))
-    scale(calc(var(--lock) * var(--grow) * (1 - var(--w) * .07)), calc(var(--lock) * var(--grow) * (1 + var(--w) * .18)));
-  opacity: calc(1 - clamp(0, calc((var(--p) - .36) / .08), 1));
-  /* opacity only: a layer kept for transform would be drawn once small and then stretched, which softens it */
-  will-change: opacity;
+/* the planet fades in once it is drawn, rather than appearing all at once */
+@property --pin { syntax: "<number>"; inherits: false; initial-value: 1; }
+.fx .dive.gl .dive__planet { opacity: calc((1 - var(--fs)) * var(--pin)); animation: planetIn 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+.fx:not(.ready) .dive.gl .dive__planet { animation-play-state: paused; }
+@keyframes planetIn { from { --pin: 0; } to { --pin: 1; } }
+/* the opening's dark space melts into the warm page below, instead of ending on a straight line */
+.fx .dive::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 55vh; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(17, 13, 11) 0%, rgba(17, 13, 11, .75) 35%, rgba(17, 13, 11, 0) 100%);
 }
-@supports (transform: scale(sin(1))) {
-  .fx .dive__fig { --w: calc(sin(calc(var(--g) * 9.42478)) * (1 - var(--g))); }
-}
-.dive.clear .dive__fig { visibility: hidden; }
-/* two 3D pieces sit in the navy beside the collage, a basketball on the right and a music note struck like lightning on the left.
-   They move only while you scroll: each turns a little on its own arc (oa: where it starts, t: how far it turns),
-   spins (sp) and grows toward you as it fades away (gr: their share of the scroll, done by a third of the way) */
-.fx .dive__orbit { display: block; inset: 0; z-index: 0; pointer-events: none; }
-.fx .dive__orbit .o {
-  --zm: calc(1 + var(--ks) * 1.7);
-  --gr: clamp(0, calc(var(--p) / .34), 1);
-  --th: calc((var(--oa) + var(--t) * var(--gr)) * 1deg);
-  position: absolute; left: 50%; top: calc(var(--cy) * 100%); display: block;
-  font-size: clamp(34px, min(7vw, 9svh), 84px); line-height: 0;
-  transform:
-    translate(-50%, -50%)
-    translate(calc(cos(var(--th)) * min(var(--pr) * 1.8, 50vw - 34px) * var(--zm)),
-              calc(sin(var(--th)) * var(--pr) * 1.2 * var(--zm)))
-    rotate(calc(var(--sp) * var(--gr) * 1deg)) scale(calc(var(--s) * (1 + var(--gr) * var(--gr) * 1.9)));
-  opacity: clamp(0, calc((.78 - var(--gr)) / .5), 1);
-}
-.dive__orbit .o i { display: block; filter: drop-shadow(.03em .07em .06em rgba(0, 0, 0, .45)); }
-.dive__orbit svg { display: block; }
-@supports not (transform: translate(calc(cos(1rad) * 1px))) {
-  .fx .dive__orbit { display: none; }
-}
-
 .fx .dive__stage::after {
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
   background: radial-gradient(120% 90% at 50% 55%, rgba(20, 15, 12, .55), rgba(20, 15, 12, .88));
@@ -454,7 +353,7 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 .fx .dive__lede {
   z-index: 3; left: 50%; top: 50%; width: min(30ch, 84vw); max-width: none;
   font-size: clamp(30px, 4.2vw, 64px); line-height: 1.12;
-  /* the first line comes from where the collage was: tiny at first, then full size in the middle */
+  /* the first line comes from the planet's centre: tiny at first, then full size in the middle */
   translate: -50% calc(-50% - (1 - var(--cs)) * 6vh); scale: calc(.08 + var(--cs) * .92); opacity: clamp(0, calc(var(--cs) * 1.6), 1);
 }
 .fx .dive__hint {
@@ -598,6 +497,8 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   display: block; inset: -4% -4% calc(-4% - (100lvh - 100svh)); background: url("assets/demmi-bg.webp") center / cover;
   opacity: calc(.18 + var(--a) * .42); scale: calc(1.15 - var(--a) * .1);
 }
+/* its top and bottom melt into the page, so the section never ends on a straight line */
+.fx .record__bg { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 80%, transparent 100%); }
 .fx .record__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20, 15, 12, .9), rgba(20, 15, 12, .45) 55%, rgba(20, 15, 12, .7)); }
 .fx .record__kick { left: var(--pad); top: 15vh; margin: 0; }
 .fx .record__title { font-size: clamp(80px, 12.5vw, 200px); left: var(--pad); top: 50%; translate: calc((1 - var(--a)) * -8vw) -60%; opacity: var(--a); }
@@ -745,25 +646,8 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
   .tabs { gap: 8px; }
 }
 
-/* very sharp screens: a slightly narrower collage, so even its first step forward stays within its 1240px source */
-@media (min-resolution: 2.06dppx) { .dive { --pwmax: 463px; } }
-@media (min-resolution: 2.5dppx) { .dive { --pwmax: 386px; } }
-@media (min-resolution: 3dppx) { .dive { --pwmax: 331px; } }
-@media (min-resolution: 3.5dppx) { .dive { --pwmax: 288px; } }
-/* once the collage has cleared away, its layers stop being drawn */
-.dive.clear .dive__ext, .dive.clear .dive__frame, .dive.clear .dive__orbit { visibility: hidden; }
-
-/* phones and tablets: the collage fills more of the width */
-@media (max-width: 860px) {
-  .fx .dive { --pw: min(56vw, 46.5svh, var(--pwmax, 560px)); }
-}
-/* phones: wider still */
-@media (max-width: 600px) {
-  .fx .dive { --pw: min(64vw, 46.5svh, var(--pwmax, 560px)); }
-}
-/* landscape phones: a smaller collage, lower down, so it clears the top bar */
+/* landscape phones: the planet sits a little lower, so it clears the top bar */
 @media (max-height: 500px) {
-  .fx .dive { --pw: min(56vw, 28svh, var(--pwmax, 560px)); }
   .fx .dive { --cy: .47; }
 }
 /* a phone on its side has no room under the title for the scroll hint */
