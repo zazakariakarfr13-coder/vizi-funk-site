@@ -702,3 +702,20 @@ img[style*="--ar"] { aspect-ratio: var(--ar); object-fit: cover; }
 /* five section links: tighter between 861px and 1040px so they never touch the name */
 @media (min-width: 861px) and (max-width: 1040px) { .bar__index { gap: 14px; } .bar__index a span { display: none; } }
 .svc__links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.contact { position: relative; }
+.contact summary { list-style: none; cursor: pointer; }
+.contact summary::-webkit-details-marker { display: none; }
+.contact__menu {
+  position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 5; min-width: 230px;
+  display: flex; flex-direction: column; padding: 8px; border-radius: 16px;
+  background: #1f1712; border: 1px solid var(--line); box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .9);
+  animation: svcOpen .25s ease both;
+}
+.contact__menu a, .contact__menu button {
+  display: block; width: 100%; text-align: left; font: 400 15px/1.2 var(--sans); color: var(--ink);
+  background: none; border: 0; border-radius: 10px; padding: 12px 14px; cursor: pointer;
+}
+.contact__menu a:hover, .contact__menu button:hover, .contact__menu a:focus-visible, .contact__menu button:focus-visible { background: rgba(231, 170, 196, .12); color: var(--rose); }
+.studio__mail { font-size: 14px; color: var(--dim); user-select: all; }
+@media (max-width: 860px) { .contact__menu { right: auto; left: 0; } }
+@media (prefers-reduced-motion: reduce) { .contact__menu { animation: none; } }

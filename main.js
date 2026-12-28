@@ -517,4 +517,18 @@
       }), { threshold: 0.35 }).observe(svcVideo);
     }
   }
+
+  // ---- studio: copy the email address, and close the contact menu on a click outside or Escape ----
+  const contact = document.querySelector('.contact');
+  if (contact) {
+    const copyBtn = contact.querySelector('.contact__copy');
+    if (copyBtn) copyBtn.addEventListener('click', () => {
+      const email = copyBtn.dataset.email;
+      const done = () => { copyBtn.textContent = 'Copied: ' + email; setTimeout(() => { copyBtn.textContent = 'Copy the address'; }, 2200); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(email).then(done, () => { window.prompt('Copy the address:', email); });
+      else window.prompt('Copy the address:', email);
+    });
+    document.addEventListener('click', (e) => { if (contact.open && !contact.contains(e.target)) contact.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && contact.open) { contact.open = false; contact.querySelector('summary').focus(); } });
+  }
 })();
