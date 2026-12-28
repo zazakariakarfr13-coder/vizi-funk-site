@@ -252,7 +252,7 @@
   measureScenes();
 
   // ---- section links: a scene shows its full picture near the end of its scroll, so land there ----
-  document.querySelectorAll('.bar__index a[href^="#"]').forEach((a) => {
+  document.querySelectorAll('.bar__index a[href^="#"], .svc__link[href^="#"]').forEach((a) => {
     a.addEventListener('click', (e) => {
       const el = document.querySelector(a.getAttribute('href'));
       const i = scenes.indexOf(el);
@@ -503,6 +503,18 @@
     } else {
       start();
       document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    }
+  }
+
+  // ---- studio: the site preview plays only while it is on screen ----
+  const svcVideo = document.querySelector('.svc__video');
+  if (svcVideo && 'IntersectionObserver' in window) {
+    if (reduce) { svcVideo.controls = true; }
+    else {
+      new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { svcVideo.preload = 'auto'; const pr = svcVideo.play(); if (pr) pr.catch(() => { svcVideo.controls = true; }); }
+        else svcVideo.pause();
+      }), { threshold: 0.35 }).observe(svcVideo);
     }
   }
 })();
